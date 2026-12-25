@@ -11,9 +11,8 @@
 [![Venue](https://img.shields.io/badge/ECCV_2026-HCMIW-8e44ad?style=for-the-badge&logoColor=white)](https://hcmiw.github.io/hcmiw-eccv2026/)
 [![Oral](https://img.shields.io/badge/Oral-Presentation-e67e22?style=for-the-badge&logoColor=white)](https://hcmiw.github.io/hcmiw-eccv2026/)
 
-<!-- TODO: swap the "coming soon" project-page badge for the real link -->
 [![arXiv](https://img.shields.io/badge/arXiv-2608.15984-b31b1b?style=for-the-badge&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2608.15984)
-[![Project Page](https://img.shields.io/badge/Project_Page-coming_soon-4c8bf5?style=for-the-badge&logo=googlechrome&logoColor=white)](#)
+[![Project Page](https://img.shields.io/badge/Project_Page-Website-4c8bf5?style=for-the-badge&logo=googlechrome&logoColor=white)](https://irajisamurai.github.io/2D-Motion-Interface/)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Hugging_Face_Space-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black&labelColor=1a1a1a)](https://huggingface.co/spaces/KanameYOkoYAMA/2d-motion-interface)
 [![Dataset](https://img.shields.io/badge/Dataset-Real--World_Videos-34A853?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/drive/folders/1joJyXx_AsaNBFv-jxLN8gSfXePDDX4zY)
 [![Checkpoints](https://img.shields.io/badge/Checkpoints-Download-4285F4?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/drive/folders/17wtEU7ABA3yIj6JixG905bK7u47fMk9w?usp=drive_link)
