@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Plug-and-Play 2D Motion Interface for Real-World Motion Language Models</title>
+<meta name="description" content="A plug-and-play 2D motion encoder that lets 3D-pretrained motion language models read 2D motion from ordinary monocular video, without modifying or fine-tuning them.">
+<link rel="canonical" href="https://irajisamurai.github.io/2D-Motion-Interface/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://irajisamurai.github.io/2D-Motion-Interface/">
+<meta property="og:title" content="A Plug-and-Play 2D Motion Interface for Real-World Motion Language Models">
+<meta property="og:description" content="3D-pretrained motion language models, driven by 2D keypoints from monocular video. HCMIW @ ECCV 2026, oral presentation.">
+<meta property="og:image" content="https://irajisamurai.github.io/2D-Motion-Interface/static/demo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="citation_title" content="A Plug-and-Play 2D Motion Interface for Real-World Motion Language Models">
+<meta name="citation_author" content="Yokoyama, Kaname">
+<meta name="citation_author" content="Ukita, Norimichi">
+<meta name="citation_publication_date" content="2026">
+<meta name="citation_arxiv_id" content="2608.15984">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Green = 2D (ours), blue = 3D / the pretrained model, as in the paper's figures. */
+:root{color-scheme:light;--ink:#16201a;--soft:#4c584f;--line:#d5dcd6;--green:#3f7428;--deep:#1f3d17;--tint:#edf4e8;--blue:#2f5fb3}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(40px,5vw,76px) max(5vw,16px)}
+.in{max-width:1160px;margin:auto}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,3.7vw,48px);line-height:1.07;letter-spacing:-.02em}
+h2{font-size:clamp(26px,2.8vw,36px);letter-spacing:-.015em;margin-bottom:16px}
+h3{font-size:20px;margin-bottom:8px}
+p{margin:0 0 16px;max-width:68ch}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid #e2382d;outline-offset:3px}
+img,video{display:block;width:100%;height:auto}
+sub{line-height:0}
+
+.hero{background:var(--deep);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(28px,4vw,60px);align-items:center}
+.venue{color:#c5e3b4;font-weight:500;margin-bottom:14px}
+.who{margin:20px 0 24px}.who span{display:block;color:#d3dfce}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a,button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font:500 16px "Schibsted Grotesk",system-ui,sans-serif;text-decoration:none;color:#fff;border:1px solid #7f9f73}
+.links a:hover{background:#305626}
+.links a:first-child{background:#fff;color:var(--deep);border-color:#fff}
+figure{margin:0}
+.hero video{border-radius:6px}
+.hero figcaption{margin-top:14px;font-size:20px;line-height:1.35;font-weight:500}
+.hero figcaption small{display:block;font-size:14px;font-weight:400;color:#c9d8c3;margin-bottom:4px}
+
+.abs{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+dl{margin:0}dl div{border-top:1px solid var(--line);padding:14px 0}
+dt{font-size:30px;font-weight:700;line-height:1.15;color:var(--green)}
+dd{margin:2px 0 0;color:var(--soft);font-size:15px}
+.tint{background:var(--tint)}
+.fig{margin:24px 0 0;background:#fff;padding:12px;border-radius:6px;overflow-x:auto}
+.fig img{min-width:680px}
+.second{margin-top:56px}
+.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px}
+.clips video{border-radius:6px}
+.clips p{margin:12px 0 0;font-size:16px;line-height:1.4}
+.clips small{display:block;font-size:14px;color:var(--soft)}
+.clips .ours{font-weight:700;color:var(--green)}
+.tables{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;margin-top:32px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child{text-align:left;padding-left:12px}
+thead th{border-bottom:2px solid var(--ink);font-size:15px}
+tbody th{font-weight:500}
+.us th,.us td{background:var(--tint);color:var(--green);font-weight:700}
+.note{font-size:15px;color:var(--soft);margin-top:12px}
+.cite{background:var(--deep);color:#fff}
+pre{overflow-x:auto;background:#162d10;padding:20px;border-radius:6px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:0 0 16px}
+button{background:none;cursor:pointer}button:hover{background:#305626}
+.cite footer{margin-top:40px;font-size:15px;color:#c9d8c3}.cite footer a{color:#fff}
+@media(max-width:860px){.hero .in,.abs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.clips{grid-template-columns:minmax(0,1fr)}th,td{padding:10px 5px;font-size:14px}thead th{font-size:13px}th:first-child{padding-left:6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="in">
+  <div>
+    <p class="venue">HCMIW @ ECCV 2026, oral presentation</p>
+    <h1>A Plug-and-Play 2D Motion Interface for Real-World Motion Language Models</h1>
+    <p class="who">Kaname Yokoyama and Norimichi Ukita<span>Toyota Technological Institute</span></p>
+    <nav class="links" aria-label="Resources">
+      <a href="https://arxiv.org/abs/2608.15984">Paper</a>
+      <a href="https://github.com/irajisamurai/2D-Motion-Interface">Code</a>
+      <a href="https://huggingface.co/spaces/KanameYOkoYAMA/2d-motion-interface">Live demo</a>
+      <a href="https://drive.google.com/drive/folders/1MqjND63JzTSYQw-q_PhFFoAoHpYGo-yw?usp=drive_link">Dataset</a>
+      <a href="https://drive.google.com/drive/folders/17wtEU7ABA3yIj6JixG905bK7u47fMk9w?usp=drive_link">Checkpoints</a>
+    </nav>
+  </div>
+  <figure>
+    <video src="static/demo.mp4" poster="static/demo.jpg" width="1120" height="630" autoplay muted loop playsinline controls aria-label="A person sits down cross-legged and stands back up, with estimated 2D keypoints drawn over the body"></video>
+    <figcaption><small>Caption predicted from the 2D keypoints alone</small>“a person sits down on the ground and crosses their legs, then stands up”</figcaption>
+  </figure>
+</div></header>
+
+<main>
+<section class="band"><div class="in abs">
+  <div>
+    <h2>Abstract</h2>
+    <p>Motion Language Models (MoLMs) typically understand human motions by tokenizing 3D motion and processing the resulting tokens using a language model. However, obtaining accurate 3D motions from monocular videos is challenging, limiting their real-world applicability. To address this issue, we introduce a plug-and-play 2D Motion Interface that enables 3D-pretrained MoLMs to accept 2D motion inputs without modifying or fine-tuning the original models.</p>
+    <p>Experiments on public datasets show that our method achieves performance comparable to 3D motion inputs across multiple MoLMs and outperforms training MoLMs from scratch on 2D motions. We further construct a monocular real-world video motion evaluation dataset and introduce a real-video adapter, demonstrating the usefulness of 2D motions over 3D motions under the evaluated monocular pose-estimation setting. These results suggest that 2D motion provides a practical interface for deploying MoLMs in real-world motion understanding settings.</p>
+  </div>
+  <dl>
+    <div><dt>9.6M parameters</dt><dd>2D motion encoder, trained in about 22 hours on one A100 40GB</dd></div>
+    <div><dt>0.3M parameters</dt><dd>Real-video adapter, trained in about 1 hour on the same GPU</dd></div>
+    <div><dt>17.2 GFLOPs per frame</dt><dd>2D pose estimation with ViTPose (Base), against 250.2 for 3D with WHAM, excluding human detection</dd></div>
+  </dl>
+</div></section>
+
+<section class="band tint"><div class="in">
+  <h2>How it works</h2>
+  <p>A new 2D motion encoder, E<sub>2D</sub>, learns to map 2D motion into the latent space of the model's own 3D encoder, using an L1 loss on the latents. The codebook and language model stay frozen, so 2D motion is tokenized by the original codebook and captioned by the pretrained language model.</p>
+  <div class="fig" tabindex="0" role="region" aria-label="Method overview figure"><img src="static/overview.png" width="1711" height="668" alt="Training: a 3D motion passes through the frozen encoder E_3D while a view-randomized 2D projection passes through the trainable encoder E_2D, matched with an L1 loss. Inference: 2D motion passes through E_2D and the original codebook, and the pretrained language model decodes the tokens into a caption."></div>
+
+  <h3 class="second">Adapting to real video</h3>
+  <p>E<sub>2D</sub> is trained on clean 2D projections, but real video adds perspective distortion and pose-estimation noise. A small adapter, A<sub>real</sub>, placed before E<sub>2D</sub> absorbs that gap. It is trained on pseudo-real pairs: AMASS motions rendered from random viewpoints, passed through ViTPose, and paired with their own 3D motion.</p>
+  <div class="fig" tabindex="0" role="region" aria-label="Adapter training figure"><img src="static/adapter.png" width="1419" height="516" loading="lazy" alt="Data collection: AMASS motions are rendered and passed through ViTPose to give estimated 2D poses paired with 3D motion. Adapter training: the 2D poses and confidences pass through the trainable adapter A_real and the frozen E_2D, matched by L1 loss to the frozen E_3D output."></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Captions on real video</h2>
+  <p>Selected clips from our real-world video dataset, captioned by a frozen MotionGPT through our 2D encoder. You can run them in the <a href="https://huggingface.co/spaces/KanameYOkoYAMA/2d-motion-interface">live demo</a>.</p>
+  <div class="clips">
+    <figure><video src="static/jog.mp4" poster="static/jog.jpg" width="720" height="404" autoplay muted loop playsinline controls aria-label="A person jogging in place"></video><figcaption>
+      <p class="ours"><small>With adapter</small>“a person jogs in place.”</p><p><small>Without adapter</small>“a person doing the running man dance.”</p></figcaption></figure>
+    <figure><video src="static/throw.mp4" poster="static/throw.jpg" width="720" height="404" autoplay muted loop playsinline controls aria-label="A person jumping and throwing with both hands"></video><figcaption>
+      <p class="ours"><small>With adapter</small>“a man jumps and throws an object.”</p><p><small>Without adapter</small>“a person jumps up and down and swings their arms back.”</p></figcaption></figure>
+    <figure><video src="static/head.mp4" poster="static/head.jpg" width="720" height="404" autoplay muted loop playsinline controls aria-label="A person reaching for the back of the head"></video><figcaption>
+      <p class="ours"><small>With adapter</small>“a person scratches their head with their left hand.”</p><p><small>Without adapter</small>“the person is waving hello with his left hand.”</p></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Results</h2>
+  <p>Both tables report the average percentage difference from a 3D reference across all captioning metrics. Higher is better.</p>
+  <div class="tables">
+    <div>
+      <h3>On real video, 2D with the adapter beats estimated 3D</h3>
+      <div class="wrap"><table>
+        <thead><tr><th scope="col">Input</th><th scope="col">TM2T</th><th scope="col">MotionGPT</th><th scope="col">MG-MotionLLM</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">3D (TRACE)</th><td>−37.7%</td><td>−40.3%</td><td>−50.7%</td></tr>
+        <tr><th scope="row">3D (WHAM)</th><td>−35.9%</td><td>−34.1%</td><td>−35.6%</td></tr>
+        <tr><th scope="row">3D (WHAM) with adapter A<sub>3D</sub></th><td>−10.8%</td><td>−21.1%</td><td>−34.9%</td></tr>
+        <tr><th scope="row">2D</th><td>−18.5%</td><td>−31.4%</td><td>−46.7%</td></tr>
+        <tr class="us"><th scope="row">2D with adapter A<sub>real</sub> (ours)</th><td>+4.3%</td><td>−18.5%</td><td>−17.5%</td></tr>
+        </tbody></table></div>
+      <p class="note">The reference is the original HumanML3D motion that participants imitated, not a strict 3D ground truth of what they performed, so it is not a hard upper bound.</p>
+    </div>
+    <div>
+      <h3>On HumanML3D, 2D input stays close to 3D input</h3>
+      <div class="wrap"><table>
+        <thead><tr><th scope="col">Method</th><th scope="col">TM2T</th><th scope="col">MotionGPT</th><th scope="col">MG-MotionLLM</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">Trained from scratch on 2D</th><td>−25.8%</td><td>n/a</td><td>−12.8%</td></tr>
+        <tr class="us"><th scope="row">2D Motion Interface (ours)</th><td>−0.2%</td><td>+0.4%</td><td>−2.8%</td></tr>
+        </tbody></table></div>
+      <p class="note">MotionGPT from scratch is omitted because the official implementation could not be stably retrained.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band tint"><div class="in abs">
+  <div>
+    <h2>Real-world video motion dataset</h2>
+    <p>Participants imitated motions sampled from the HumanML3D test set while being filmed by a single RGB camera from varying viewpoints. Each video comes with estimated 2D motion (ViTPose), estimated 3D motion (TRACE and WHAM), and the original HumanML3D captions.</p>
+    <p>In a human check, 86.4% of the video and caption pairs were judged semantically consistent. All performers took part with informed consent.</p>
+    <p><a href="https://drive.google.com/drive/folders/1MqjND63JzTSYQw-q_PhFFoAoHpYGo-yw?usp=drive_link">Download the dataset</a></p>
+  </div>
+  <dl>
+    <div><dt>132 videos</dt><dd>from 10 participants</dd></div>
+    <div><dt>14,878 frames</dt><dd>743.9 seconds in total</dd></div>
+  </dl>
+</div></section>
+</main>
+
+<section class="band cite"><div class="in">
+  <h2>Citation</h2>
+  <pre id="bib" tabindex="0">@inproceedings{yokoyama2026plugandplay,
+  title     = {A Plug-and-Play 2D Motion Interface for Real-World Motion Language Models},
+  author    = {Yokoyama, Kaname and Ukita, Norimichi},
+  booktitle = {Proceedings of the European Conference on Computer Vision (ECCV) Workshops,
+               Human-Centric Motion Intelligence Workshop (HCMIW)},
+  note      = {Oral Presentation},
+  year      = {2026}
+}</pre>
+  <button id="copy" type="button" aria-live="polite">Copy BibTeX</button>
+  <footer>Built on <a href="https://github.com/EricGuo5513/HumanML3D">HumanML3D</a>, <a href="https://amass.is.tue.mpg.de/">AMASS</a>, <a href="https://github.com/EricGuo5513/TM2T">TM2T</a>, <a href="https://github.com/OpenMotionLab/MotionGPT">MotionGPT</a>, MG-MotionLLM, <a href="https://github.com/ViTAE-Transformer/ViTPose">ViTPose</a>, <a href="https://github.com/yohanshin/WHAM">WHAM</a> and <a href="https://github.com/Arthur151/ROMP">TRACE</a>.</footer>
+</div></section>
+<script>
+{
+  const btn=document.getElementById('copy'),bib=document.getElementById('bib');
+  btn.onclick=async()=>{
+    try{await navigator.clipboard.writeText(bib.textContent);btn.textContent='Copied'}
+    catch{getSelection().selectAllChildren(bib);btn.textContent='Selected, press Ctrl+C'}
+    setTimeout(()=>btn.textContent='Copy BibTeX',2000);
+  };
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)
+    document.querySelectorAll('video').forEach(v=>{v.removeAttribute('autoplay');v.pause()});
+}
+</script>
+</body>
+</html>
