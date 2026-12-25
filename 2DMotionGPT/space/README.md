@@ -23,7 +23,7 @@ tags:
 
 # A Plug-and-Play 2D Motion Interface
 
-[Paper (arXiv:2608.15984)](https://arxiv.org/abs/2608.15984) · [Code](https://github.com/irajisamurai/2D-Motion-Interface) · [HCMIW @ ECCV 2026](https://hcmiw.github.io/hcmiw-eccv2026/) (Oral Presentation)
+[Project Page](https://irajisamurai.github.io/2D-Motion-Interface/) · [Paper (arXiv:2608.15984)](https://arxiv.org/abs/2608.15984) · [Code](https://github.com/irajisamurai/2D-Motion-Interface) · [HCMIW @ ECCV 2026](https://hcmiw.github.io/hcmiw-eccv2026/) (Oral Presentation)
 
 Motion captioning of real monocular video through **2D keypoints only** — no 3D pose
 estimation anywhere in the pipeline.
